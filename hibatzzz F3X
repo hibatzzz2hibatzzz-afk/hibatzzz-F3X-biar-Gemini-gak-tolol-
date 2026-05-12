@@ -1,0 +1,118 @@
+-- ==========================================
+-- SCRIPT NAME: hibatzzz_f3x
+-- VERSION: V6 OVERKILL (TEAM CATLOL)
+-- ==========================================
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel") -- Nama Script Lu
+local SkyBtn = Instance.new("TextButton")
+local DiscoBtn = Instance.new("TextButton")
+local DecalBtn = Instance.new("TextButton")
+
+-- Identitas Script
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "hibatzzz_f3x" -- Nama resmi script di sistem
+ScreenGui.ResetOnSpawn = false 
+
+-- Setup Frame Utama
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.Position = UDim2.new(0.5, -100, 0.4, -100)
+MainFrame.Size = UDim2.new(0, 210, 0, 240) -- Tinggiin dikit buat title
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local UICorner = Instance.new("UICorner")
+UICorner.Parent = MainFrame
+
+-- TITLE: HIBATZZZ F3X
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "HIBATZZZ F3X 😼"
+Title.TextColor3 = Color3.fromRGB(0, 170, 255) -- Warna Biru Catlol
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+local function style(obj, text, y)
+    obj.Size = UDim2.new(0.85, 0, 0, 40)
+    obj.Position = UDim2.new(0.075, 0, 0, y)
+    obj.Text = text
+    obj.TextColor3 = Color3.new(1,1,1)
+    obj.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    obj.Font = Enum.Font.GothamBold
+    obj.Parent = MainFrame
+    local c = Instance.new("UICorner")
+    c.Parent = obj
+end
+
+style(SkyBtn, "SKYBOX CATLOL", 50)
+style(DiscoBtn, "DISCO: OFF", 110)
+style(DecalBtn, "AUTO DECAL: OFF", 170)
+
+local catlolId = "rbxthumb://type=Asset&id=117892676225621&w=420&h=420"
+local autoDecal = false
+
+-- Fungsi Tempel Decal
+local function applyToPart(part)
+    if part:IsA("BasePart") then
+        for _, old in pairs(part:GetChildren()) do
+            if old:IsA("Decal") or old:IsA("Texture") then old:Destroy() end
+        end
+        for _, face in pairs(Enum.NormalId:GetEnumItems()) do
+            local d = Instance.new("Decal")
+            d.Name = "hibatzzz_virus"
+            d.Texture = catlolId
+            d.Face = face
+            d.Parent = part
+        end
+    end
+end
+
+-- 1. SKYBOX CATLOL
+SkyBtn.MouseButton1Click:Connect(function()
+    local s = game.Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky", game.Lighting)
+    for _, face in pairs({"SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp"}) do
+        s[face] = catlolId
+    end
+    game.Lighting.ClockTime = 12
+    SkyBtn.Text = "SKY SET! ✅"
+end)
+
+-- 2. DISCO MODE
+local dOn = false
+DiscoBtn.MouseButton1Click:Connect(function()
+    dOn = not dOn
+    DiscoBtn.Text = dOn and "DISCO: ON! 🕺" or "DISCO: OFF"
+    DiscoBtn.BackgroundColor3 = dOn and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
+    task.spawn(function()
+        while dOn do
+            game.Lighting.Ambient = Color3.new(math.random(), math.random(), math.random())
+            task.wait(0.1)
+        end
+    end)
+end)
+
+-- 3. AUTO DECAL (INFECT NEW PARTS)
+DecalBtn.MouseButton1Click:Connect(function()
+    autoDecal = not autoDecal
+    DecalBtn.Text = autoDecal and "AUTO: ON ✅" or "AUTO: OFF ❌"
+    DecalBtn.BackgroundColor3 = autoDecal and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(30, 30, 30)
+
+    if autoDecal then
+        task.spawn(function()
+            for i, v in pairs(game.Workspace:GetDescendants()) do
+                if autoDecal then applyToPart(v) end
+                if i % 100 == 0 then task.wait() end
+            end
+        end)
+        
+        game.Workspace.DescendantAdded:Connect(function(descendant)
+            if autoDecal then
+                task.wait(0.2)
+                applyToPart(descendant)
+            end
+        end)
+    end
+end)
